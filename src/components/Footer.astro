@@ -1,0 +1,8 @@
+---
+import { site } from '../data/site';
+import { externalLinkAttributes } from '../data/external-links';
+---
+<footer class="site-footer">
+  <span>Suzuha Takaki</span>
+  {site.sourceUrl && <a href={site.sourceUrl} {...externalLinkAttributes(site.sourceUrl, Astro.site)}>Source</a>}
+</footer>

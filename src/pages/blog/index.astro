@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { publishedPosts, formatDate, localPath } from '../../data/content';
+
+const posts = await publishedPosts();
+---
+<BaseLayout title="Blog">
+  <div class="page-heading">
+    <p class="eyebrow">Along the way.</p>
+    <h1>Blog</h1>
+  </div>
+
+  {posts.length > 0 && (
+    <ul class="post-list">
+      {posts.map((post) => (
+        <li>
+          <time datetime={post.data.date.toISOString()}>
+            {formatDate(post.data.date, post.data.lang)}
+          </time>
+          <a href={localPath(`blog/${post.id}/`)} lang={post.data.lang}>
+            {post.data.title}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+</BaseLayout>

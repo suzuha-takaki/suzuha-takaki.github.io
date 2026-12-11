@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { research } from '../data/research';
+import { externalLinkAttributes } from '../data/external-links';
+---
+<BaseLayout title="Research">
+  <div class="page-heading">
+    <h1>Research</h1>
+  </div>
+
+  {research.length > 0 && (
+    <ul class="text-list">
+      {research.map((item) => (
+        <li>
+          {item.url ? <a href={item.url} {...externalLinkAttributes(item.url, Astro.site)}>{item.title}</a> : <span>{item.title}</span>}
+          {item.description && <p>{item.description}</p>}
+        </li>
+      ))}
+    </ul>
+  )}
+</BaseLayout>

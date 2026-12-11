@@ -1,0 +1,65 @@
+---
+import { Moon, Sun } from '@lucide/astro';
+import { projects } from '../data/projects';
+import { research } from '../data/research';
+import { publishedPosts, localPath } from '../data/content';
+const posts = await publishedPosts();
+const links = [
+  { label: 'About', href: 'about/', show: true },
+  { label: 'Research', href: 'research/', show: research.length > 0 },
+  { label: 'Projects', href: 'projects/', show: projects.length > 0 },
+  { label: 'Blog', href: 'blog/', show: posts.length > 0 },
+];
+---
+<header class="site-header">
+  <a class="site-logo" href={localPath('/')}>
+    suzuha.
+    <span aria-hidden="true">🍋</span>
+  </a>
+  <nav aria-label="Main navigation">
+    {links.filter((link) => link.show).map((link) => (
+      <a
+        href={localPath(link.href)}
+        aria-current={Astro.url.pathname === localPath(link.href) ? 'page' : undefined}
+      >
+        {link.label}
+      </a>
+    ))}
+    <button class="theme-switch" type="button" aria-label="Switch to dark mode" hidden>
+      <Moon class="theme-moon" size={18} aria-hidden="true" />
+      <Sun class="theme-sun" size={18} aria-hidden="true" />
+    </button>
+  </nav>
+</header>
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.theme-switch');
+  const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function updateButton() {
+    if (!button) return;
+    const dark = document.documentElement.dataset.theme === 'dark' ||
+      (!document.documentElement.dataset.theme && systemTheme.matches);
+    const label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    button.querySelector('.theme-moon')?.toggleAttribute('hidden', dark);
+    button.querySelector('.theme-sun')?.toggleAttribute('hidden', !dark);
+  }
+
+  if (button) {
+    button.hidden = false;
+    updateButton();
+    systemTheme.addEventListener('change', updateButton);
+    button.addEventListener('click', () => {
+      const current = document.documentElement.dataset.theme || (systemTheme.matches ? 'dark' : 'light');
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try {
+        localStorage.setItem('theme', next);
+      } catch {
+        // The selection still works for the current page.
+      }
+      updateButton();
+    });
+  }
+</script>

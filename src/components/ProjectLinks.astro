@@ -1,0 +1,47 @@
+---
+import { Globe } from '@lucide/astro';
+import GitHubIcon from './GitHubIcon.astro';
+import type { Project } from '../data/projects';
+import { externalLinkAttributes } from '../data/external-links';
+
+interface Props {
+  links: Project['links'];
+  iconsOnly?: boolean;
+}
+
+const { links, iconsOnly = false } = Astro.props;
+const labels = {
+  repository: 'Repository',
+  organization: 'GitHub organization',
+  website: 'Website',
+  'demo-video': 'Demo video',
+  instagram: 'Instagram',
+  x: 'X',
+};
+---
+<div class="entry-links">
+  {links.map((link) => (
+    <a class="social-link" href={link.url} {...externalLinkAttributes(link.url, Astro.site)} aria-label={iconsOnly ? labels[link.type] : undefined} title={iconsOnly ? labels[link.type] : undefined}>
+      {(link.type === 'repository' || link.type === 'organization') && <GitHubIcon />}
+      {link.type === 'website' && <Globe size={16} aria-hidden="true" />}
+      {link.type === 'demo-video' && (
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.6 3.6 12 3.6 12 3.6s-7.6 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.8.5 9.4.5 9.4.5s7.6 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z" />
+        </svg>
+      )}
+      {link.type === 'instagram' && (
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="3" width="18" height="18" rx="5" />
+          <circle cx="12" cy="12" r="4" />
+          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+        </svg>
+      )}
+      {link.type === 'x' && (
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.59-6.63 7.59H.48l8.6-9.83L0 1.15h7.59l5.24 6.93zm-1.29 19.5h2.04L6.48 3.24H4.29z" />
+        </svg>
+      )}
+      {!iconsOnly && labels[link.type]}
+    </a>
+  ))}
+</div>
