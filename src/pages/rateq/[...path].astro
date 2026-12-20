@@ -1,0 +1,38 @@
+---
+import { existsSync, readFileSync } from 'node:fs';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { localPath } from '../../data/content';
+
+interface Props {
+  file: string;
+  css: string[];
+}
+
+// Omit the route in a portfolio-only build.
+export function getStaticPaths() {
+  const entry = 'public/rateq/entry.json';
+  if (!existsSync(entry)) return [];
+  const props: Props = JSON.parse(readFileSync(entry, 'utf8'));
+  return [{ params: { path: undefined }, props }];
+}
+
+const { file, css } = Astro.props;
+const asset = (path: string) => localPath('rateq/' + path);
+---
+<BaseLayout title="RaTeQ" description="Edit LaTeX equations and export SVG or PNG files locally in your browser." workspace>
+  <Fragment slot="head">
+    {css.map((path) => <link rel="stylesheet" href={asset(path)} />)}
+  </Fragment>
+  <div id="rateq"></div>
+  <script is:inline type="module" src={asset(file)}></script>
+</BaseLayout>
+
+<style>
+  #rateq { flex: 1; }
+</style>
+
+<style is:global>
+  .workspace:has(#rateq[data-expanded]) > :is(.site-header, .site-footer) {
+    display: none;
+  }
+</style>

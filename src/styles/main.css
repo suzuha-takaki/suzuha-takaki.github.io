@@ -129,3 +129,8 @@ time, .tags { color: var(--muted); font-size: 0.875rem; }
   .intro { padding-bottom: var(--space-4); }
   .post-list li { grid-template-columns: 1fr; gap: 0; }
 }
+
+  .article-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 1rem; }
+  .languages { display: flex; gap: 0.25rem; font-size: 1rem; }
+  .languages a { padding: 0.15rem 0.45rem; border-radius: 0.25rem; text-decoration: none; }
+  .languages [aria-current="page"] { background: var(--code-background); font-weight: 600; text-decoration: underline; }

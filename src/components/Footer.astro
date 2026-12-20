@@ -1,8 +1,17 @@
 ---
-import { site } from '../data/site';
+import { projects } from '../data/projects';
 import { externalLinkAttributes } from '../data/external-links';
+const webApps = projects.flatMap(({ name, links }) =>
+  links.filter(({ type }) => type === 'web-app').map(({ url }) => ({ name, url })),
+);
 ---
 <footer class="site-footer">
   <span>Suzuha Takaki</span>
-  {site.sourceUrl && <a href={site.sourceUrl} {...externalLinkAttributes(site.sourceUrl, Astro.site)}>Source</a>}
+  {webApps.length > 0 && (
+    <nav class="footer-links" aria-label="Web apps">
+      {webApps.map(({ name, url }) => (
+        <a href={url} {...externalLinkAttributes(url, Astro.site)}>{name}</a>
+      ))}
+    </nav>
+  )}
 </footer>

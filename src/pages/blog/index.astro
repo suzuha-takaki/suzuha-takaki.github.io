@@ -1,18 +1,34 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { publishedPosts, formatDate, localPath } from '../../data/content';
+import { listedPosts, publishedPosts, formatDate, localPath } from '../../data/content';
 
-const posts = await publishedPosts();
+const posts = await listedPosts();
+const japanesePosts = await listedPosts('ja');
+const languages = new Set((await publishedPosts()).map(({ data }) => data.lang));
 ---
 <BaseLayout title="Blog">
   <div class="page-heading">
     <p class="eyebrow">Along the way.</p>
-    <h1>Blog</h1>
+    <div class="article-title">
+      <h1>Blog</h1>
+      <div class="language-controls">
+        {languages.size > 1 && (
+          <nav class="languages" aria-label="Blog language">
+            <a href="?lang=en" lang="en" aria-label="English" aria-current="page">🇺🇸</a>
+            <a href="?lang=ja" lang="ja" aria-label="日本語">🇯🇵</a>
+          </nav>
+        )}
+        <div class="language-bubble">
+        <p class="language-note" data-blog-language="en" lang="en">I write in whichever language I feel like, or both.<br>See if the title is written in the language you prefer.</p>
+        <p class="language-note" data-blog-language="ja" lang="ja" hidden>日英好きな方で書いたり、両方で書いたりしてます。<br>タイトルが日本語なら日本語です。</p>
+        </div>
+      </div>
+    </div>
   </div>
 
-  {posts.length > 0 && (
-    <ul class="post-list">
-      {posts.map((post) => (
+  {[{ lang: "en", entries: posts }, { lang: "ja", entries: japanesePosts }].map(({ lang, entries }) => entries.length > 0 && (
+    <ul class="post-list" data-blog-list={lang} hidden={lang !== "en"}>
+      {entries.map((post) => (
         <li>
           <time datetime={post.data.date.toISOString()}>
             {formatDate(post.data.date, post.data.lang)}
@@ -23,5 +39,74 @@ const posts = await publishedPosts();
         </li>
       ))}
     </ul>
-  )}
+  ))}
+  <script>
+    let preferred = new URLSearchParams(location.search).get('lang');
+    try {
+      if (preferred === 'en' || preferred === 'ja') localStorage.setItem('blog-language', preferred);
+      else preferred = localStorage.getItem('blog-language');
+    } catch {
+      // The URL still controls the language if storage is unavailable.
+    }
+    const links = document.querySelectorAll<HTMLAnchorElement>('.languages a');
+    function displayLanguage(active: string) {
+      document.querySelectorAll<HTMLElement>('[data-blog-list]').forEach((list) => {
+        list.hidden = list.dataset.blogList !== active;
+      });
+      document.querySelectorAll<HTMLElement>('[data-blog-language]').forEach((note) => {
+        note.hidden = note.dataset.blogLanguage !== active;
+      });
+      links.forEach((link) => {
+        if (link.lang === active) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+    }
+    displayLanguage(preferred === 'ja' ? 'ja' : 'en');
+
+    links.forEach((link) => {
+      link.addEventListener('click', (event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        history.replaceState(history.state, '', link.href);
+        try {
+          localStorage.setItem('blog-language', link.lang);
+        } catch {
+          // The URL still records the language if storage is unavailable.
+        }
+        displayLanguage(link.lang);
+      });
+    });
+  </script>
 </BaseLayout>
+
+<style>
+  .language-controls { --switch-width: 4.5rem; display: grid; justify-items: end; max-width: 100%; }
+  .language-controls .languages {
+    display: grid;
+    width: var(--switch-width);
+    grid-template-columns: repeat(2, 1fr);
+    text-align: center;
+  }
+  .language-bubble {
+    position: relative;
+    margin-top: 0.55rem;
+    width: max-content;
+    max-width: 100%;
+    padding: 0.4rem 0.65rem;
+    border-radius: 0.5rem;
+    background: #ebece7;
+    color: #000;
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+  .language-controls:has(.languages) .language-bubble::before {
+    content: '';
+    position: absolute;
+    right: calc(var(--switch-width) / 2);
+    transform: translateX(50%);
+    bottom: 100%;
+    border: 0.4rem solid transparent;
+    border-bottom-color: #ebece7;
+  }
+  .language-note { margin: 0; }
+</style>

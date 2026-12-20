@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
+    "rateq": "node stage-rateq.mjs",
+    "build:rateq": "pnpm --dir apps/rateq build && pnpm rateq apps/rateq/dist",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check"
@@ -19,6 +21,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
+    "@types/node": "^22.20.8",
     "typescript": "^5.7.2"
   },
   "packageManager": "pnpm@10.34.9"

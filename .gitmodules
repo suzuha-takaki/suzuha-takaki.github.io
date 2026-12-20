@@ -1,0 +1,3 @@
+[submodule "apps/rateq"]
+	path = apps/rateq
+	url = https://github.com/suzuha-takaki/RaTeQ-web.git

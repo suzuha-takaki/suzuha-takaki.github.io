@@ -1,4 +1,7 @@
-export type ProjectLinkType = 'repository' | 'organization' | 'website' | 'demo-video' | 'instagram' | 'x';
+import { localPath } from './content';
+import { site } from './site';
+
+export type ProjectLinkType = 'repository' | 'organization' | 'website' | 'web-app' | 'demo-video' | 'instagram' | 'x';
 
 export interface Project {
   name: string;
@@ -11,9 +14,19 @@ export interface Project {
 // Link types choose the label and icon; selected projects appear on the homepage.
 export const projects: Project[] = [
   {
+    name: 'RaTeQ Web',
+    participation: 'solo',
+    description: 'A web editor & SVG/PNG exporter for LaTeX math fragments with local rendering.',
+    links: [
+      { type: 'web-app', url: localPath('rateq/') },
+      { type: 'repository', url: 'https://github.com/suzuha-takaki/RaTeQ-web' },
+    ],
+    selected: true,
+  },
+  {
     name: 'RaTeQ',
     participation: 'solo',
-    description: 'A terminal editor for LaTeX math fragments on macOS and Linux.',
+    description: 'A terminal editor & SVG/PNG exporter for LaTeX math fragments on macOS and Linux.',
     links: [
       { type: 'repository', url: 'https://github.com/suzuha-takaki/RaTeQ' },
     ],
@@ -28,6 +41,15 @@ export const projects: Project[] = [
       { type: 'organization', url: 'https://github.com/nu-shinkan-project' },
       { type: 'instagram', url: 'https://www.instagram.com/nushinkan/' },
       { type: 'x', url: 'https://x.com/nushinkannet' },
+    ],
+  },
+  {
+    name: 'Personal website',
+    participation: 'solo',
+    description: 'A personal website for projects and blog posts.',
+    links: [
+      { type: 'website', url: 'https://suzuha-takaki.github.io/' },
+      { type: 'repository', url: site.sourceUrl },
     ],
   },
   {

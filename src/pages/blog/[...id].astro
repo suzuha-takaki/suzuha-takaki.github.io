@@ -4,13 +4,19 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { publishedPosts, formatDate, localPath } from '../../data/content';
 
 export async function getStaticPaths() {
-  return (await publishedPosts()).map((post) => ({
+  const posts = await publishedPosts();
+  return posts.map((post) => ({
     params: { id: post.id },
-    props: { post },
+    props: {
+      post,
+      translation: posts.find(({ data }) =>
+        post.data.translationKey && data.translationKey === post.data.translationKey && data.lang !== post.data.lang
+      ),
+    },
   }));
 }
 
-const { post } = Astro.props;
+const { post, translation } = Astro.props;
 const { Content } = await render(post);
 ---
 <BaseLayout
@@ -21,7 +27,19 @@ const { Content } = await render(post);
   <article>
     <header class="article-header">
       <a class="back-link" href={localPath('blog/')}>Blog</a>
-      <h1>{post.data.title}</h1>
+      <div class="article-title">
+        <h1>{post.data.title}</h1>
+        {translation && (
+          <nav class="languages" aria-label={post.data.lang === 'ja' ? '記事の言語' : 'Article language'}>
+            {(['en', 'ja'] as const).map((lang) => (
+              <a href={localPath(`blog/${lang === post.data.lang ? post.id : translation.id}/`)}
+                lang={lang} hreflang={lang} aria-label={lang === 'en' ? 'English' : '日本語'} aria-current={lang === post.data.lang ? 'page' : undefined}>
+                {lang === 'en' ? '🇺🇸' : '🇯🇵'}
+              </a>
+            ))}
+          </nav>
+        )}
+      </div>
       <time datetime={post.data.date.toISOString()}>
         {formatDate(post.data.date, post.data.lang)}
       </time>
@@ -32,3 +50,15 @@ const { Content } = await render(post);
     </div>
   </article>
 </BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('.languages a').forEach((link) => {
+    link.addEventListener('click', () => {
+      try {
+        localStorage.setItem('blog-language', link.lang);
+      } catch {
+        // The translation link still works if storage is unavailable.
+      }
+    });
+  });
+</script>

@@ -8,11 +8,13 @@ interface Props {
   title?: string;
   description?: string;
   lang?: string;
+  workspace?: boolean;
 }
 const {
   title,
   description = 'The personal website of Suzuha Takaki.',
   lang = 'en',
+  workspace = false,
 } = Astro.props;
 ---
 <!doctype html>
@@ -30,15 +32,19 @@ const {
       }
     </script>
     <link rel="icon" type="image/svg+xml" href={localPath('lemon.svg')} />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content={workspace ? 'width=device-width, initial-scale=1, interactive-widget=resizes-content' : 'width=device-width, initial-scale=1'} />
     <meta name="description" content={description} />
     <title>{title ? `${title} | Suzuha Takaki` : 'Suzuha Takaki'}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+    {workspace ? <slot name="head" /> : (
+      <>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+      </>
+    )}
   </head>
   <body>
-    <div class="site-shell">
+    <div class="site-shell" class:list={{ workspace }}>
       <Header />
       <main id="main">
         <slot />
@@ -47,3 +53,17 @@ const {
     </div>
   </body>
 </html>
+
+<style>
+  .workspace {
+    height: 100dvh;
+  }
+  .workspace > main {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    min-height: 340px;
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+  }
+</style>

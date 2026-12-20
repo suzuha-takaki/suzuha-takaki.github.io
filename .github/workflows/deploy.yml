@@ -19,12 +19,35 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          submodules: true
+          persist-credentials: false
+        env:
+          GIT_DEFAULT_HASH: sha256
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            apps/rateq/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      - name: Install Rust WebAssembly target
+        run: rustup target add wasm32-unknown-unknown
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            apps/rateq/wasm/.tools
+            apps/rateq/wasm/target
+          key: rateq-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/rateq/wasm/Cargo.lock') }}
+      - name: Build RaTeQ Web from the pinned submodule
+        run: |
+          cargo install wasm-bindgen-cli --version 0.2.130 --locked --root apps/rateq/wasm/.tools
+          pnpm --dir apps/rateq install --frozen-lockfile
+          pnpm build:rateq
       - name: Build site
         env:
           REPOSITORY_NAME: ${{ github.event.repository.name }}
@@ -47,3 +70,52 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+  cleanup:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      deployments: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Keep the three newest Pages workflow runs
+        shell: bash
+        run: |
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/runs?per_page=100" |
+            jq -r --arg current "$GITHUB_RUN_ID" '
+              [.[].workflow_runs[]] | sort_by(.created_at, .id) | reverse | .[3:][]
+              | select(.status == "completed" and (.id | tostring) != $current) | .id
+            ' > "$RUNNER_TEMP/old-pages-runs"
+          while read -r id; do
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/runs/$id"
+          done < "$RUNNER_TEMP/old-pages-runs"
+
+      - name: Keep the three newest Pages deployment records
+        shell: bash
+        run: |
+          deployments=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/deployments?environment=github-pages&per_page=100")
+          jq -r 'add | sort_by(.created_at, .id) | reverse | .[].id' <<< "$deployments" > "$RUNNER_TEMP/pages-deployments"
+
+          rank=0
+          found_success=false
+          while read -r id; do
+            rank=$((rank + 1))
+            endpoint="repos/$GITHUB_REPOSITORY/deployments/$id"
+            state=$(gh api "$endpoint/statuses?per_page=1" --jq '.[0].state // ""')
+
+            # Preserve the most recent successful deployment even if newer records failed.
+            if [[ "$state" == success && "$found_success" == false ]]; then
+              found_success=true
+              continue
+            fi
+            if (( rank <= 3 )); then
+              continue
+            fi
+            case "$state" in
+              pending|queued|in_progress) continue ;;
+              inactive) ;;
+              *) gh api --method POST "$endpoint/statuses" -f state=inactive -F auto_inactive=false >/dev/null ;;
+            esac
+            gh api --method DELETE "$endpoint"
+          done < "$RUNNER_TEMP/pages-deployments"
