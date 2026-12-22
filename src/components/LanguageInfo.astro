@@ -1,0 +1,79 @@
+---
+import { Info } from '@lucide/astro';
+
+const { compact = false } = Astro.props;
+---
+<div class:list={['language-controls', { compact }]}>
+  <div class="language-actions">
+    <slot />
+    <button type="button" class="language-info" aria-label="About blog languages" aria-expanded="false" aria-controls="language-notes">
+      <Info size={compact ? 12 : 14} aria-hidden="true" />
+    </button>
+  </div>
+  <div id="language-notes" hidden>
+    <p class="language-note" data-blog-language="en" lang="en">I write in whichever language I feel like, or both.<br>See if the title is written in the language you prefer.</p>
+    <p class="language-note" data-blog-language="ja" lang="ja" hidden>日英好きな方で書いたり、両方で書いたりしてます。<br>タイトルが日本語なら日本語です。</p>
+  </div>
+</div>
+
+<script>
+  const info = document.querySelector<HTMLButtonElement>('.language-info');
+  if (info) {
+    const notes = document.getElementById('language-notes')!;
+    const showNotes = (open: boolean) => {
+      notes.hidden = !open;
+      info.setAttribute('aria-expanded', String(open));
+    };
+    info.addEventListener('click', () => showNotes(notes.hidden));
+    document.addEventListener('click', (event) => {
+      if (!notes.hidden && event.target instanceof Element && !event.target.closest('.language-controls')) {
+        showNotes(false);
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !notes.hidden) {
+        showNotes(false);
+        info.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .language-controls { position: relative; }
+  .compact { position: static; }
+  .compact .language-info { width: 1.5rem; height: 1.5rem; }
+  .compact #language-notes { left: 0; right: auto; }
+  .language-actions { display: flex; align-items: center; gap: 0.25rem; }
+  .language-info {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: none;
+    border-radius: 0.25rem;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .language-info:hover,
+  .language-info[aria-expanded="true"] { background: var(--code-background); color: inherit; }
+  #language-notes {
+    position: absolute;
+    z-index: 2;
+    bottom: calc(100% + 0.4rem);
+    right: 0;
+    width: max-content;
+    max-width: calc(100vw - 4rem);
+    padding: 0.65rem 0.85rem;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 12%);
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+  .language-note { margin: 0; }
+</style>

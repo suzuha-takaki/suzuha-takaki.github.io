@@ -1,4 +1,5 @@
 ---
+import LanguageInfo from '../../components/LanguageInfo.astro';
 import { site } from '../../data/site';
 import SectionLayout from '../../layouts/SectionLayout.astro';
 import { listedPosts, publishedPosts, formatDate, localPath } from '../../data/content';
@@ -8,18 +9,14 @@ const japanesePosts = await listedPosts('ja');
 const languages = new Set((await publishedPosts()).map(({ data }) => data.lang));
 ---
 <SectionLayout title="Blog" eyebrow="Along the way." enabled={site.showBlog}>
-  <div slot="controls" class="language-controls">
+  <LanguageInfo slot="controls">
     {languages.size > 1 && (
       <nav class="languages" aria-label="Blog language">
         <a href="?lang=en" lang="en" aria-label="English" aria-current="page">🇺🇸</a>
         <a href="?lang=ja" lang="ja" aria-label="日本語">🇯🇵</a>
       </nav>
     )}
-    <div class="language-bubble">
-    <p class="language-note" data-blog-language="en" lang="en">I write in whichever language I feel like, or both.<br>See if the title is written in the language you prefer.</p>
-    <p class="language-note" data-blog-language="ja" lang="ja" hidden>日英好きな方で書いたり、両方で書いたりしてます。<br>タイトルが日本語なら日本語です。</p>
-    </div>
-  </div>
+  </LanguageInfo>
 
   {[{ lang: "en", entries: posts }, { lang: "ja", entries: japanesePosts }].map(({ lang, entries }) => entries.length > 0 && (
     <ul class="post-list" data-blog-list={lang} hidden={lang !== "en"}>
@@ -44,7 +41,9 @@ const languages = new Set((await publishedPosts()).map(({ data }) => data.lang))
       // The URL still controls the language if storage is unavailable.
     }
     const links = document.querySelectorAll<HTMLAnchorElement>('.languages a');
+    const info = document.querySelector<HTMLButtonElement>('.language-info');
     function displayLanguage(active: string) {
+      info?.setAttribute('aria-label', active === 'ja' ? 'ブログの言語について' : 'About blog languages');
       document.querySelectorAll<HTMLElement>('[data-blog-list]').forEach((list) => {
         list.hidden = list.dataset.blogList !== active;
       });
@@ -75,37 +74,10 @@ const languages = new Set((await publishedPosts()).map(({ data }) => data.lang))
 </SectionLayout>
 
 <style>
-  .language-controls { --switch-width: 4.5rem; display: grid; justify-items: end; max-width: 100%; }
-  .language-controls .languages {
+  .languages {
     display: grid;
-    width: var(--switch-width);
+    width: 4.5rem;
     grid-template-columns: repeat(2, 1fr);
     text-align: center;
   }
-  .language-bubble {
-    position: relative;
-    margin-top: 0.55rem;
-    width: max-content;
-    max-width: 100%;
-    padding: 0.4rem 0.65rem;
-    border-radius: 0.5rem;
-    background: transparent;
-    border: 1px solid currentColor;
-    color: var(--muted);
-    font-size: 0.8rem;
-    line-height: 1.4;
-  }
-  .language-controls:has(.languages) .language-bubble::before {
-    content: '';
-    position: absolute;
-    right: calc(var(--switch-width) / 2);
-    transform: translate(50%, -50%) rotate(45deg);
-    top: -1px;
-    width: 0.55rem;
-    height: 0.55rem;
-    background: var(--background);
-    border-top: 1px solid currentColor;
-    border-left: 1px solid currentColor;
-  }
-  .language-note { margin: 0; }
 </style>

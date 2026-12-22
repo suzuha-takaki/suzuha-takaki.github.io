@@ -32,6 +32,9 @@ const asset = (path: string) => localPath('rateq/' + path);
 </style>
 
 <style is:global>
+  .workspace .site-header .theme-switch {
+    visibility: hidden;
+  }
   .workspace:has(#rateq[data-expanded]) > :is(.site-header, .site-footer) {
     display: none;
   }

@@ -68,7 +68,6 @@ export const projects: Project[] = [
       { type: 'demo-video', url: 'https://www.youtube.com/watch?v=X4GLAS3fw6A' },
       { type: 'repository', url: 'https://github.com/jphacks/ng_2601' },
     ],
-    selected: true,
   },
   {
     name: 'neochi',

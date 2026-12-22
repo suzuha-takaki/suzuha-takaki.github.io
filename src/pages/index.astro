@@ -1,4 +1,5 @@
 ---
+import LanguageInfo from '../components/LanguageInfo.astro';
 import { UserRound } from '@lucide/astro';
 import GitHubIcon from '../components/GitHubIcon.astro';
 import ProjectLinks from '../components/ProjectLinks.astro';
@@ -81,10 +82,12 @@ const showLanguages = new Set((await publishedPosts()).map(({ data }) => data.la
         <div class="post-actions">
           <h2>My posts</h2>
           {showLanguages && (
-            <nav class="languages" aria-label="Post language" data-home-languages>
-              <a href={localPath('blog/?lang=en')} lang="en" aria-label="English" aria-current="page">🇺🇸</a>
-              <a href={localPath('blog/?lang=ja')} lang="ja" aria-label="日本語">🇯🇵</a>
-            </nav>
+            <LanguageInfo compact>
+              <nav class="languages" aria-label="Post language" data-home-languages>
+                <a href={localPath('blog/?lang=en')} lang="en" aria-label="English" aria-current="page">🇺🇸</a>
+                <a href={localPath('blog/?lang=ja')} lang="ja" aria-label="日本語">🇯🇵</a>
+              </nav>
+            </LanguageInfo>
           )}
         </div>
         <a href={localPath('blog/')}>All posts</a>
@@ -108,6 +111,10 @@ const showLanguages = new Set((await publishedPosts()).map(({ data }) => data.la
   <script>
     const links = document.querySelectorAll<HTMLAnchorElement>('[data-home-languages] a');
     function selectLanguage(lang: string) {
+      document.querySelector('.language-info')?.setAttribute('aria-label', lang === 'ja' ? 'ブログの言語について' : 'About blog languages');
+      document.querySelectorAll<HTMLElement>('[data-blog-language]').forEach((note) => {
+        note.hidden = note.dataset.blogLanguage !== lang;
+      });
       document.querySelectorAll<HTMLElement>('[data-home-posts]').forEach((list) => {
         list.hidden = list.dataset.homePosts !== lang;
       });
@@ -133,7 +140,7 @@ const showLanguages = new Set((await publishedPosts()).map(({ data }) => data.la
 <style>
   .intro-links a { text-decoration: none; }
   .intro-label { color: var(--muted); font-size: 0.8125rem; }
-  .post-actions { display: flex; align-items: baseline; gap: 0.6rem; font-size: 0.875rem; }
+  .post-actions { position: relative; display: flex; align-items: baseline; gap: 0.6rem; font-size: 0.875rem; }
   .post-actions .languages { font-size: 0.875rem; }
   .post-actions .languages a { padding-inline: 0.25rem; }
 </style>

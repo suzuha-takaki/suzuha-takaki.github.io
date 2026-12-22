@@ -36,7 +36,6 @@ export const resources: Resource[] = [
   {
     name: 'Compiler Explorer',
     type: 'Tool',
-    description: 'Compare source code with the assembly different compilers generate.',
     links: [{ type: 'simulator', label: '', url: 'https://godbolt.org' }],
   },
   {
