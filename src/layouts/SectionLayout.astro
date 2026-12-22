@@ -1,0 +1,23 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  eyebrow: string;
+  enabled: boolean;
+}
+
+const { title, eyebrow, enabled } = Astro.props;
+---
+<BaseLayout title={title}>
+  <div class="page-heading">
+    <p class="eyebrow">{eyebrow}</p>
+    {enabled && Astro.slots.has('controls') ? (
+      <div class="article-title">
+        <h1>{title}</h1>
+        <slot name="controls" />
+      </div>
+    ) : <h1>{title}</h1>}
+  </div>
+  {enabled ? <slot /> : <p class="unavailable">This page is currently under construction.</p>}
+</BaseLayout>

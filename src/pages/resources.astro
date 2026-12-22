@@ -1,0 +1,46 @@
+---
+import { site } from '../data/site';
+import { BookOpen, Cpu, ExternalLink, FileText } from '@lucide/astro';
+import SectionLayout from '../layouts/SectionLayout.astro';
+import { externalLinkAttributes } from '../data/external-links';
+import { resources } from '../data/resources';
+
+const icons = { mainpage: ExternalLink, pdf: FileText, book: BookOpen, simulator: Cpu };
+---
+<SectionLayout title="Resources" eyebrow="Worth keeping around." enabled={site.showResources}>
+
+  <ul class="text-list projects-list">
+    {resources.map((resource) => (
+      <li>
+        <div class="project-heading">
+          <h2>{resource.name}</h2>
+          <span class="project-badge">{resource.type}</span>
+        </div>
+        {resource.description && <p>{resource.description}</p>}
+        {resource.links && (
+          <div class="entry-links">
+            {resource.links.map((link) => {
+              const Icon = icons[link.type];
+              return (
+                <a
+                  class="social-link"
+                  href={link.url}
+                  {...externalLinkAttributes(link.url, Astro.site)}
+                  aria-label={link.type === 'mainpage' ? `Visit ${resource.name} homepage` : `${'label' in link ? link.label : 'PDF'} for ${resource.name}`}
+                >
+                  <Icon size={16} aria-hidden="true" />
+                  {'label' in link && <span class="link-label">{link.label}</span>}
+                </a>
+              );
+            })}
+          </div>
+        )}
+      </li>
+    ))}
+  </ul>
+</SectionLayout>
+
+<style>
+  .social-link { text-decoration: none; }
+  .link-label { color: var(--muted); font-size: 0.8125rem; }
+</style>

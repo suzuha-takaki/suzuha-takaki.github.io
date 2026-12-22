@@ -1,5 +1,5 @@
 ---
-import { Globe } from '@lucide/astro';
+import { Globe, SquareTerminal } from '@lucide/astro';
 import GitHubIcon from './GitHubIcon.astro';
 import type { Project } from '../data/projects';
 import { externalLinkAttributes } from '../data/external-links';
@@ -14,7 +14,7 @@ const labels = {
   repository: 'Repository',
   organization: 'GitHub organization',
   website: 'Website',
-  'web-app': 'Open web app →',
+  'web-app': 'Open web app',
   'demo-video': 'Demo video',
   instagram: 'Instagram',
   x: 'X',
@@ -22,7 +22,7 @@ const labels = {
 ---
 <div class="entry-links">
   {links.map((link) => (
-    <a class="social-link" href={link.url} {...externalLinkAttributes(link.url, Astro.site)} aria-label={iconsOnly ? labels[link.type] : undefined} title={iconsOnly ? labels[link.type] : undefined}>
+    <a class:list={['social-link', { 'web-app-link': link.type === 'web-app' }]} href={link.url} {...externalLinkAttributes(link.url, Astro.site)} aria-label={iconsOnly ? labels[link.type] : undefined} title={iconsOnly ? labels[link.type] : undefined}>
       {(link.type === 'repository' || link.type === 'organization') && <GitHubIcon />}
       {link.type === 'website' && <Globe size={16} aria-hidden="true" />}
       {link.type === 'demo-video' && (
@@ -42,7 +42,17 @@ const labels = {
           <path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.59-6.63 7.59H.48l8.6-9.83L0 1.15h7.59l5.24 6.93zm-1.29 19.5h2.04L6.48 3.24H4.29z" />
         </svg>
       )}
-      {(!iconsOnly || link.type === 'web-app') && labels[link.type]}
+      {link.type === 'web-app' ? (
+        <>
+          <SquareTerminal size={16} aria-hidden="true" />
+          <span>{labels[link.type]}</span>
+        </>
+      ) : !iconsOnly && labels[link.type]}
     </a>
   ))}
 </div>
+
+<style>
+  .web-app-link { text-decoration: none; }
+  .web-app-link span { color: var(--muted); font-size: 0.8125rem; }
+</style>

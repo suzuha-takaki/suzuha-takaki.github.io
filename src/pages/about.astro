@@ -1,15 +1,12 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+import SectionLayout from '../layouts/SectionLayout.astro';
 ---
-<BaseLayout title="About">
-  <div class="page-heading">
-    <p class="eyebrow">Exploring brains, computers, and life.</p>
-    <h1>About</h1>
-  </div>
+<SectionLayout title="About" eyebrow="Exploring computers and life." enabled={site.showAbout}>
   <div class="prose">
     <p>
-      My name is Suzuha Takaki. <br>
-      I'm interested in computational neuroscience and computer science.
+      Hello, my name is Suzuha Takaki. <br>
+      I like computers, books, movies, TV shows, and naps.
     </p>
   </div>
 
@@ -44,4 +41,4 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       </div>
     </dl>
   </details>
-</BaseLayout>
+</SectionLayout>

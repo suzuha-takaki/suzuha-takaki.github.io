@@ -1,0 +1,13 @@
+{
+  "name": "Portfolio and RaTeQ",
+  "build": { "dockerfile": "Dockerfile" },
+  "initializeCommand": "test -f apps/rateq/package.json || GIT_DEFAULT_HASH=sha256 git submodule update --init -- apps/rateq",
+  "mounts": [
+    "source=portfolio-${devcontainerId},target=${containerWorkspaceFolder}/node_modules,type=volume,volume-nocopy",
+    "source=rateq-${devcontainerId},target=${containerWorkspaceFolder}/apps/rateq/node_modules,type=volume,volume-nocopy",
+    "source=rust-${devcontainerId},target=${containerWorkspaceFolder}/apps/rateq/wasm/target,type=volume,volume-nocopy",
+    "target=${containerWorkspaceFolder}/apps/rateq/wasm/.tools,type=tmpfs"
+  ],
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "forwardPorts": [4321]
+}

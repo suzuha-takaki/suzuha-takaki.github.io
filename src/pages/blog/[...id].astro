@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import { site } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { publishedPosts, formatDate, localPath } from '../../data/content';
 
@@ -15,6 +16,8 @@ export async function getStaticPaths() {
     },
   }));
 }
+
+if (!site.showBlog) return Astro.redirect(localPath('blog/'));
 
 const { post, translation } = Astro.props;
 const { Content } = await render(post);

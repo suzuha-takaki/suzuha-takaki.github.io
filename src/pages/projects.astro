@@ -1,27 +1,22 @@
 ---
+import { site } from '../data/site';
 import ProjectLinks from '../components/ProjectLinks.astro';
-import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionLayout from '../layouts/SectionLayout.astro';
 import { projects } from '../data/projects';
 
 ---
-<BaseLayout title="Projects">
-  <div class="page-heading">
-    <p class="eyebrow">For the joy of it.</p>
-    <h1>Projects</h1>
-  </div>
+<SectionLayout title="Projects" eyebrow="For the joy of it." enabled={site.showProjects}>
 
-  {projects.length > 0 && (
-    <ul class="text-list projects-list">
-      {projects.map((project) => (
-        <li>
-          <div class="project-heading">
-            <h2>{project.name}</h2>
-            <span class="project-badge">{project.participation === 'solo' ? 'Solo' : 'Team'}</span>
-          </div>
-          {project.description && <p>{project.description}</p>}
-          <ProjectLinks links={project.links} iconsOnly />
-        </li>
-      ))}
-    </ul>
-  )}
-</BaseLayout>
+  <ul class="text-list projects-list">
+    {projects.map((project) => (
+      <li>
+        <div class="project-heading">
+          <h2>{project.name}</h2>
+          <span class="project-badge">{project.participation === 'solo' ? 'Solo' : 'Team'}</span>
+        </div>
+        {project.description && <p>{project.description}</p>}
+        <ProjectLinks links={project.links} iconsOnly />
+      </li>
+    ))}
+  </ul>
+</SectionLayout>

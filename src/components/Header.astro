@@ -1,14 +1,14 @@
 ---
+import { site } from '../data/site';
 import { Moon, Sun } from '@lucide/astro';
-import { projects } from '../data/projects';
-import { research } from '../data/research';
-import { publishedPosts, localPath } from '../data/content';
-const posts = await publishedPosts();
+import { localPath } from '../data/content';
+
 const links = [
-  { label: 'About', href: 'about/', show: true },
-  { label: 'Research', href: 'research/', show: research.length > 0 },
-  { label: 'Projects', href: 'projects/', show: projects.length > 0 },
-  { label: 'Blog', href: 'blog/', show: posts.length > 0 },
+  { label: 'About', href: 'about/', show: site.showAbout },
+  { label: 'Research', href: 'research/', show: site.showResearch },
+  { label: 'Projects', href: 'projects/', show: site.showProjects },
+  { label: 'Blog', href: 'blog/', show: site.showBlog },
+  { label: 'Resources', href: 'resources/', show: site.showResources },
 ];
 ---
 <header class="site-header">
@@ -26,8 +26,8 @@ const links = [
       </a>
     ))}
     <button class="theme-switch" type="button" aria-label="Switch to dark mode" hidden>
-      <Moon class="theme-moon" size={18} aria-hidden="true" />
-      <Sun class="theme-sun" size={18} aria-hidden="true" />
+      <Moon class="theme-moon" size={16} aria-hidden="true" />
+      <Sun class="theme-sun" size={16} aria-hidden="true" />
     </button>
   </nav>
 </header>
